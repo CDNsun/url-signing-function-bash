@@ -1,42 +1,85 @@
-# Token generator for URL Signing
+# Token generator for URL Signing (Bash)
 
 
 USAGE
 ```
-UrlSigning.sh -s <scheme> -r <CDN domain> -p <file path> -k <URL Signing Key> [-e <expiration time> ] [-i <IP>]
+UrlSigning.sh -r <CDN domain> -p <file path> -k <URL Signing Key> [-s <scheme>] [-e <expiration time>] [-i <IP>] [-t <output type>]
 ```
 
 PARAMETERS
 
-* scheme  
-  * http or https, default = http
 * CDN domain
   * CDN service domain
-  * example: '12345.r.cdnsun.net'
+  * example: 'cdn.mycompany.com'
 * file path
-  * e.g. '/images/photo.jpeg'
+  * e.g. '/images/photo.jpg'
 * URL Signing Key
   * URL Signing Key from the https://cdnsun.com/cdn/settings page
   * example: 'jfXNDdkOp2'
+* scheme (optional) 
+  * http or https
+  * default: https  
 * expiration time (optional)
   * expiration time of token, UNIX timestamp format.
-  * example: 1333497600
+  * example: 2524647600
 * IP (optional)
   * Allow access only to the specified IP address
   * example: '1.2.3.4'
+* output type (optional)
+  * URL, PATH, HLS_URL, HLS_PATH
+  * default: URL
+* -x to run the built-in tests and exit
 
+MORE DETAILS
+* https://cdnsun.com/knowledgebase/cdn-static/setting-a-url-signing-protect-your-cdn-content
+
+
+NOTE
+
+First make the script executable by running the following command in terminal. 
+```
+chmod +x UrlSigning.sh
+```
+
+
+TO GENERATE TOKEN WITH EXPIRATION TIME
+```
+./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600
+```
+Output:
+```
+https://cdn.mycompany.com/images/photo.jpg?secure=2pyoHHAAMh6nuyUG_udsrQ&expires=2524647600
+```
+
+TO GENERATE TOKEN WITH EXPIRATION TIME AND IP
+```
+./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600 -i '1.2.3.4'
+```
+Output:
+```
+https://cdn.mycompany.com/images/photo.jpg?secure=SV784v0XUxSqcR9iHgC83w&expires=2524647600&ip=1.2.3.4
+```
 
 TO GENERATE TOKEN
 ```
-bash UrlSigning.sh -s 'http' -r '12345.r.cdnsun.net' -p '/images/photo.jpeg' -k 'jfXNDdkOp2' -e 1333497600 -i '1.2.3.4'
+./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2'
 ```
-Sample Output:
+Output:
 ```
-http://12345.r.cdnsun.net/images/photo.jpeg?secure=DMF1ucDxtHCxwYQ==
+https://cdn.mycompany.com/images/photo.jpg?secure=2s8dEHLINBQiTO_wVWFkxQ
 ```
+
+TO GENERATE TOKEN WITH EXPIRATION TIME FOR HLS
+```
+./UrlSigning.sh -r 'cdn.mycompany.com' -p '/live/mystream.m3u8' -k 'jfXNDdkOp2' -e 2524647600 -t 'HLS_URL'
+```
+Output:
+```
+https://cdn.mycompany.com/secure=CXITd76v_DDnSmAvgOXzAg&expires=2524647600/live/mystream.m3u8
+```
+
 
 CONTACT
 
 * W: https://cdnsun.com
-* E: info@cdnsun.com
-  
+* E: info@cdnsun.com  
