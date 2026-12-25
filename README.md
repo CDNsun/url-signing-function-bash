@@ -1,85 +1,55 @@
-# Token generator for URL Signing (Bash)
+# CDNsun URL Signing for Bash
 
+A Bash library for signing CDNsun URLs and paths.
 
-USAGE
-```
-UrlSigning.sh -r <CDN domain> -p <file path> -k <URL Signing Key> [-s <scheme>] [-e <expiration time>] [-i <IP>] [-t <output type>]
-```
+## Requirements
 
-PARAMETERS
+Bash 5.2 or later, the OpenSSL command-line tool with MD5 and Base64 support, and iconv.
 
-* CDN domain
-  * CDN service domain
-  * example: 'cdn.mycompany.com'
-* file path
-  * e.g. '/images/photo.jpg'
-* URL Signing Key
-  * URL Signing Key from the https://cdnsun.com/cdn/settings page
-  * example: 'jfXNDdkOp2'
-* scheme (optional) 
-  * http or https
-  * default: https  
-* expiration time (optional)
-  * expiration time of token, UNIX timestamp format.
-  * example: 2524647600
-* IP (optional)
-  * Allow access only to the specified IP address
-  * example: '1.2.3.4'
-* output type (optional)
-  * URL, PATH, HLS_URL, HLS_PATH
-  * default: URL
-* -x to run the built-in tests and exit
+## Installation
 
-MORE DETAILS
-* https://cdnsun.com/knowledgebase/cdn-static/setting-a-url-signing-protect-your-cdn-content
+Copy `url-signer.sh` into your application directory and source it as shown below.
 
+## Configuration
 
-NOTE
+Set `CDNSUN_CDN_DOMAIN` to your CDN domain without a scheme or path. The library reads your URL Signing Key from `CDNSUN_URL_SIGNING_KEY`. The scheme defaults to `https`. Set `CDNSUN_URL_SIGNING_SCHEME` to `http` to use HTTP.
 
-First make the script executable by running the following command in terminal. 
-```
-chmod +x UrlSigning.sh
+## Usage
+
+Call `cdnsun_sign_url` or `cdnsun_sign_hls_url` for a full URL, or `cdnsun_sign_path` or `cdnsun_sign_hls_path` for a path. Pass a file path followed by optional `name=value` arguments: `expires` (a positive UNIX timestamp in seconds), `ip` (an IPv4 address) or `encode_path` (set to `true` for a raw UTF-8 path instead of an already encoded path).
+
+### Sign a URL
+
+```bash
+source ./url-signer.sh
+
+CDNSUN_CDN_DOMAIN="cdn.mycompany.com"
+
+cdnsun_sign_url "/images/photo.jpg"
 ```
 
+### Sign a URL with expiration
 
-TO GENERATE TOKEN WITH EXPIRATION TIME
-```
-./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=2pyoHHAAMh6nuyUG_udsrQ&expires=2524647600
+```bash
+cdnsun_sign_url "/images/photo.jpg" expires=2524647600
 ```
 
-TO GENERATE TOKEN WITH EXPIRATION TIME AND IP
-```
-./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600 -i '1.2.3.4'
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=SV784v0XUxSqcR9iHgC83w&expires=2524647600&ip=1.2.3.4
+### Sign an HLS URL
+
+```bash
+cdnsun_sign_hls_url "/streams/live/playlist.m3u8"
 ```
 
-TO GENERATE TOKEN
-```
-./UrlSigning.sh -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2'
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=2s8dEHLINBQiTO_wVWFkxQ
+### Sign an HLS URL with expiration
+
+```bash
+cdnsun_sign_hls_url "/streams/live/playlist.m3u8" expires=2524647600
 ```
 
-TO GENERATE TOKEN WITH EXPIRATION TIME FOR HLS
-```
-./UrlSigning.sh -r 'cdn.mycompany.com' -p '/live/mystream.m3u8' -k 'jfXNDdkOp2' -e 2524647600 -t 'HLS_URL'
-```
-Output:
-```
-https://cdn.mycompany.com/secure=CXITd76v_DDnSmAvgOXzAg&expires=2524647600/live/mystream.m3u8
-```
+## Error handling
 
+On success, each function writes the signed URL or path to stdout and returns `0`. It returns `1` if signing fails or a dependency is unavailable, or `2` if the configuration, path or options are invalid. Errors produce no output.
 
-CONTACT
+## Documentation
 
-* W: https://cdnsun.com
-* E: info@cdnsun.com  
+[CDNsun URL Signing](https://cdnsun.com/knowledgebase/cdn-static/setting-a-url-signing-protect-your-cdn-content)
